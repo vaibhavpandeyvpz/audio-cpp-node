@@ -33,15 +33,8 @@ const packages = {
 
 async function setup() {
   const [command, variant, ...extra] = process.argv.slice(2);
-  if (command === "models") {
-    process.argv.splice(2, 1);
-    await import("./models.mjs");
-    return "models";
-  }
   if (command !== "setup" || (variant && variant !== "cuda") || extra.length)
-    throw new Error(
-      "Usage: audio-cpp-node setup [cuda] or audio-cpp-node models [nemotron nano cohere kokoro pocket]",
-    );
+    throw new Error("Usage: audio-cpp-node setup [cuda]");
   if (process.platform === "linux") {
     const version = process.report.getReport().header.glibcVersionRuntime;
     const [major, minor] = (version ?? "0.0").split(".").map(Number);

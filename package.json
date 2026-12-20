@@ -22,8 +22,7 @@
     "prebuilds/win32-x64.node",
     "prebuilds/linux-x64.node",
     "prebuilds/darwin-arm64.node",
-    "native/vendor/LICENSE",
-    "scripts/models.mjs"
+    "native/vendor/LICENSE"
   ],
   "engines": {
     "node": ">=22.12"
@@ -39,7 +38,6 @@
   ],
   "scripts": {
     "setup": "tsc && node scripts/setup.mjs setup",
-    "models": "node scripts/models.mjs",
     "build": "npm run build:native && tsc",
     "typecheck": "tsc --noEmit",
     "test": "tsc && node --test test/*.test.mjs",

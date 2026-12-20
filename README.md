@@ -9,10 +9,9 @@ Use Node 22.12+ (24 recommended).
 ```sh
 npm install audio.cpp-node
 npx audio-cpp-node setup
-npx audio-cpp-node models nano pocket
 ```
 
-The package includes precompiled Node-API bindings. The setup command downloads a pinned [audio.cpp release](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.8-mr3-acemusic) and verifies its SHA-256 before extracting with system `tar`. The models command downloads checksummed weights into the current directory's `models/` folder. Run it without IDs to fetch all five models (about 4.2 GB). Neither installation nor inference downloads models implicitly.
+The package includes precompiled Node-API bindings. The setup command downloads a pinned [audio.cpp release](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.8-mr3-acemusic) and verifies its SHA-256 before extracting with system `tar`. Supply your own local model files. See [checkpoints](#checkpoints) for the weights used in the examples.
 
 ### Hardware
 
@@ -107,15 +106,15 @@ try {
 
 ### Checkpoints
 
-The downloader uses [audio.cpp's own GGUF packages](https://huggingface.co/audio-cpp/audio.cpp-gguf/tree/6cfb9fb92f11caa4c99665eff95f9ed44daad818). Other conversions with the same model name may have different metadata or layouts. The engine identifies families from the checkpoint. You can also pass a `family` hint. Check the original model and voice licenses before use.
+Download the weights from [audio.cpp's own GGUF packages](https://huggingface.co/audio-cpp/audio.cpp-gguf/tree/6cfb9fb92f11caa4c99665eff95f9ed44daad818). Other conversions with the same model name may have different metadata or layouts. The engine identifies families from the checkpoint. You can also pass a `family` hint. Check the original model and voice licenses before use.
 
-| Download ID | Checkpoint | Tested settings |
+| Test ID | Checkpoint | Tested settings |
 | --- | --- | --- |
-| `nemotron` | [Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | `language: "en-US"` |
-| `nano` | [Cohere Transcribe 2.0 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | `language: "en"`, timestamps |
-| `cohere` | [Cohere Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | `language: "en"`, timestamps |
-| `pocket` | [Pocket TTS](https://huggingface.co/kyutai/pocket-tts) | `voice: "alba"`, includes `embeddings/alba.safetensors` |
-| `kokoro` | [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) | Chinese `zf_xiaobei` and English `af_heart` |
+| [`nemotron`](https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/6cfb9fb92f11caa4c99665eff95f9ed44daad818/Nemotron-3.5-ASR-Streaming-0.6B-GGUF/nemotron-3.5-asr-streaming-0.6b-q8_0.gguf) | [Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | `language: "en-US"` |
+| [`nano`](https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/6cfb9fb92f11caa4c99665eff95f9ed44daad818/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf) | [Cohere Transcribe 2.0 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | `language: "en"`, timestamps |
+| [`cohere`](https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/6cfb9fb92f11caa4c99665eff95f9ed44daad818/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf) | [Cohere Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | `language: "en"`, timestamps |
+| [`pocket`](https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/6cfb9fb92f11caa4c99665eff95f9ed44daad818/PocketTTS-GGUF/english/pocket-tts-english-q8_0.gguf) | [Pocket TTS](https://huggingface.co/kyutai/pocket-tts) | `voice: "alba"`, also download [`embeddings/alba.safetensors`](https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/6cfb9fb92f11caa4c99665eff95f9ed44daad818/PocketTTS-GGUF/english/embeddings/alba.safetensors) |
+| [`kokoro`](https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/6cfb9fb92f11caa4c99665eff95f9ed44daad818/Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf) | [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) | Chinese `zf_xiaobei` and English `af_heart` |
 
 Kokoro English uses [eSpeak NG](https://github.com/0xShug0/audio.cpp/blob/main/docs/espeak_phonemizer.md). Install its shared library and matching data, then set `AUDIOCPP_ESPEAK_LIBRARY` to the library file and `AUDIOCPP_ESPEAK_DATA` to the `espeak-ng-data` directory before starting Node if needed. Use `{ language: "en-us", voice: "af_heart" }`. The bundled Chinese frontend works with `{ language: "zh", voice: "zf_xiaobei" }` without eSpeak.
 
@@ -133,12 +132,11 @@ npm run build
 npm run setup
 npm run typecheck
 npm test
-npm run models
 npm run test:models
 npm pack
 ```
 
-Build from a checkout with Node 24, Python and a C++17 toolchain for node-gyp. The integration suite expects all selected weights and fails on missing files. Set `AUDIOCPP_TEST_MODELS=nano,pocket` for a subset and `AUDIOCPP_TEST_BACKEND=cuda` or `metal` to require acceleration. The English Kokoro test runs when `AUDIOCPP_ESPEAK_LIBRARY` is set. The [fixture](samples/README.md) comes from LibriSpeech.
+Build from a checkout with Node 24, Python and a C++17 toolchain for node-gyp. Place the selected GGUF files in `models/` and the Pocket TTS voice in `models/embeddings/` before running the integration suite. Set `AUDIOCPP_TEST_MODELS=nano,pocket` for a subset and `AUDIOCPP_TEST_BACKEND=cuda` or `metal` to require acceleration. The English Kokoro test runs when `AUDIOCPP_ESPEAK_LIBRARY` is set. The [fixture](samples/README.md) comes from LibriSpeech.
 
 Local packing includes the binaries present in `prebuilds/`. CI builds all three Node-API binaries, packs them together and tests the installed tarball on Windows x64, Linux x64 and Apple Silicon. Pushing a stable version tag such as `v0.1.0` runs the same checks and publishes that tarball to npm using the repository secret `NPM_TOKEN`. The tag sets the package version. Model weights, engine downloads and build tools are excluded from the npm tarball.
 
