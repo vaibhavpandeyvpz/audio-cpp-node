@@ -129,11 +129,19 @@ class Model : public ObjectWrap<Model> {
         Session *ptr = nullptr;
         api.check(api.session_create(model.get(), task.c_str(), mode, &config, settings.get(), &ptr));
         auto handle = own(ptr, api.session_free);
-        if (backend != "best") {
-            const char *actual = nullptr;
-            api.check(api.session_backend(ptr, &actual, nullptr, nullptr, nullptr));
-            if (!actual || backend != actual)
-                throw std::runtime_error("Requested backend " + backend + " is unavailable");
+        const char *actual = nullptr, *description = nullptr;
+        api.check(api.session_backend(ptr, &actual, nullptr, nullptr, &description));
+        if (backend != "best" && (!actual || backend != actual))
+            throw std::runtime_error("Requested backend " + backend + " is unavailable");
+        // Apple's virtual GPU lacks SIMD-group operations. ggml can abort on
+        // unsupported graphs, so switch before submitting any inference work.
+        if (actual && std::string(actual) == "metal" && description &&
+            std::string(description) == "Apple Paravirtual device") {
+            if (backend != "best")
+                throw std::runtime_error("Metal inference is unsupported on the Apple Paravirtual device");
+            handle.reset();
+            backend = "cpu";
+            return session(task, streaming);
         }
         sessions.emplace(key, std::move(handle));
         return ptr;

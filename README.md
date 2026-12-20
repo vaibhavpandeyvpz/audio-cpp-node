@@ -21,7 +21,7 @@ The package includes precompiled Node-API bindings. The setup command downloads 
 | Linux x64 | Portable CPU | CUDA 13.3 |
 | macOS arm64 | Metal and CPU | |
 
-On NVIDIA hosts use `npx audio-cpp-node setup cuda` (from source, `npm run setup -- cuda`). This installs both the CUDA library and its matching user-space runtime. A compatible NVIDIA driver must already be installed. On Apple Silicon the engine uses ggml's Metal backend. Linux release binaries require glibc 2.38+, libstdc++ with GLIBCXX_3.4.32, and libgomp. Use Ubuntu 24.04 or Debian 13. Debian 12's system libraries are too old for the prebuilt engine.
+On NVIDIA hosts use `npx audio-cpp-node setup cuda` (from source, `npm run setup -- cuda`). This installs both the CUDA library and its matching user-space runtime. A compatible NVIDIA driver must already be installed. On Apple Silicon the engine uses ggml's Metal backend. In macOS VMs with an Apple Paravirtual device, `"best"` uses the CPU because the virtual GPU lacks required Metal operations. Explicit `"metal"` requests fail on that device. Linux release binaries require glibc 2.38+, libstdc++ with GLIBCXX_3.4.32, and libgomp. Use Ubuntu 24.04 or Debian 13. Debian 12's system libraries are too old for the prebuilt engine.
 
 `loadModel(path, { backend: "best" })` prefers the installed CUDA build when present and lets audio.cpp choose the device. Request `"cuda"`, `"metal"` or `"cpu"` to require a specific backend. Use `await model.backend("asr", true)` for the active streaming device, or `await model.backend("tts")` for offline speech. This creates the corresponding session if needed. The default device index is 0 and the thread count is 4. Set `device` and `threads` when loading.
 
