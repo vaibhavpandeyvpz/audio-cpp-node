@@ -1,5 +1,11 @@
 # audio-cpp-node
 
+[![npm version](https://img.shields.io/npm/v/audio-cpp-node?logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/audio-cpp-node)
+[![CI on main](https://img.shields.io/github/actions/workflow/status/vaibhavpandeyvpz/audio-cpp-node/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/vaibhavpandeyvpz/audio-cpp-node/actions/workflows/ci.yml)
+[![Supported Node.js versions](https://img.shields.io/node/v/audio-cpp-node?logo=nodedotjs&logoColor=white&label=Node.js&color=43853D)](#get-started)
+[![TypeScript declarations](https://img.shields.io/npm/types/audio-cpp-node?logo=typescript&logoColor=white&color=3178C6)](https://github.com/vaibhavpandeyvpz/audio-cpp-node/blob/main/src/index.ts)
+[![License](https://img.shields.io/npm/l/audio-cpp-node?color=805AD5)](https://github.com/vaibhavpandeyvpz/audio-cpp-node/blob/main/LICENSE)
+
 Local speech recognition and text-to-speech for Node.js. A compiled C++ Node-API addon calls [audio.cpp](https://github.com/0xShug0/audio.cpp) in a worker thread. Models stay loaded across requests. Inference runs locally without a server, Python runtime or API key.
 
 ## Get started
