@@ -19,10 +19,6 @@ const packages = {
     "macos-arm64-metal",
     "6ee1c4e70afbff6c29c0316959722b6a04fcd4ce4b7765e6833c104b8f5d8790",
   ],
-  "darwin-x64": [
-    "macos-x64-cpu",
-    "5c083fac0a1445de6ee4824b836bafd6f58c0e28a12c5fdd83b7544e87fa0b7c",
-  ],
   "win32-x64-cuda": [
     "windows-x64-cuda13.3",
     "f7a593c8aa47cd5d8d3953f6c4fbbb15bdf83f870f635baba2e88a4d72d150d3",

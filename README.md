@@ -21,7 +21,6 @@ The package includes precompiled Node-API bindings. The setup command downloads 
 | Windows x64 | Portable CPU | CUDA 13.3 |
 | Linux x64 | Portable CPU | CUDA 13.3 |
 | macOS arm64 | Metal and CPU | |
-| macOS x64 | CPU | |
 
 On NVIDIA hosts use `npx audio-cpp-node setup cuda` (from source, `npm run setup -- cuda`). This installs both the CUDA library and its matching user-space runtime. A compatible NVIDIA driver must already be installed. On Apple Silicon the engine uses ggml's Metal backend. Linux release binaries require glibc 2.38+, libstdc++ with GLIBCXX_3.4.32, and libgomp. Use Ubuntu 24.04 or Debian 13. Debian 12's system libraries are too old for the prebuilt engine.
 
@@ -141,6 +140,6 @@ npm pack
 
 Build from a checkout with Node 24, Python and a C++17 toolchain for node-gyp. The integration suite expects all selected weights and fails on missing files. Set `AUDIOCPP_TEST_MODELS=nano,pocket` for a subset and `AUDIOCPP_TEST_BACKEND=cuda` or `metal` to require acceleration. The English Kokoro test runs when `AUDIOCPP_ESPEAK_LIBRARY` is set. The [fixture](samples/README.md) comes from LibriSpeech.
 
-Local packing includes the binaries present in `prebuilds/`. CI builds all four Node-API binaries, packs them together and tests the installed tarball on Windows, Linux and both macOS architectures. Pushing a stable version tag such as `v0.1.0` runs the same checks and publishes that tarball to npm using the repository secret `NPM_TOKEN`. The tag sets the package version. Model weights, engine downloads and build tools are excluded from the npm tarball.
+Local packing includes the binaries present in `prebuilds/`. CI builds all three Node-API binaries, packs them together and tests the installed tarball on Windows x64, Linux x64 and Apple Silicon. Pushing a stable version tag such as `v0.1.0` runs the same checks and publishes that tarball to npm using the repository secret `NPM_TOKEN`. The tag sets the package version. Model weights, engine downloads and build tools are excluded from the npm tarball.
 
 MIT for this binding. The vendored C header and upstream audio.cpp engine are Apache-2.0. See [upstream license](native/vendor/LICENSE).

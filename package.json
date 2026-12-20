@@ -19,7 +19,9 @@
     "dist",
     "scripts/setup.mjs",
     "scripts/download.mjs",
-    "prebuilds/*.node",
+    "prebuilds/win32-x64.node",
+    "prebuilds/linux-x64.node",
+    "prebuilds/darwin-arm64.node",
     "native/vendor/LICENSE",
     "scripts/models.mjs"
   ],
