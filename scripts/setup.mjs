@@ -96,7 +96,12 @@ async function setup() {
         path,
         hash,
       );
-      execFileSync("tar", ["-xf", path, "-C", where], { stdio: "inherit" });
+      // Git Bash can shadow Windows tar with GNU tar, which treats C: as a host.
+      const tar =
+        process.platform === "win32"
+          ? join(process.env.SystemRoot, "System32", "tar.exe")
+          : "tar";
+      execFileSync(tar, ["-xf", path, "-C", where], { stdio: "inherit" });
     }
     await extract("lib", library, staging);
     if (runtime) await extract("cudart", runtime, join(staging, "libs"));
