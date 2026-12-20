@@ -8,7 +8,7 @@ import {
   Resampler,
   wav,
 } from "../dist/audio.js";
-import { loadModel } from "audio.cpp-node";
+import { loadModel } from "audio-cpp-node";
 
 test("encoded file, Blob, ArrayBuffer and buffer slices", async () => {
   const path = "samples/speech.wav";

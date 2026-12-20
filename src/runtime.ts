@@ -7,7 +7,7 @@ export const platform = process.platform + "-" + process.arch;
 export const cache = join(
   homedir(),
   ".cache",
-  "audio.cpp-node",
+  "audio-cpp-node",
   release,
   platform,
 );

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { loadModel } from "audio.cpp-node";
+import { loadModel } from "audio-cpp-node";
 
 const backend = process.env.AUDIOCPP_TEST_BACKEND ?? "cpu";
 const models = {

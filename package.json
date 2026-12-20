@@ -1,5 +1,5 @@
 {
-  "name": "audio.cpp-node",
+  "name": "audio-cpp-node",
   "version": "0.1.0",
   "description": "Local speech recognition and synthesis with audio.cpp, including real-time transcription and streaming PCM.",
   "license": "MIT",
@@ -57,10 +57,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vaibhavpandeyvpz/audio.cpp-node.git"
+    "url": "git+https://github.com/vaibhavpandeyvpz/audio-cpp-node.git"
   },
-  "homepage": "https://github.com/vaibhavpandeyvpz/audio.cpp-node#readme",
+  "homepage": "https://github.com/vaibhavpandeyvpz/audio-cpp-node#readme",
   "bugs": {
-    "url": "https://github.com/vaibhavpandeyvpz/audio.cpp-node/issues"
+    "url": "https://github.com/vaibhavpandeyvpz/audio-cpp-node/issues"
   }
 }

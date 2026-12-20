@@ -1,4 +1,4 @@
-# audio.cpp-node
+# audio-cpp-node
 
 Local speech recognition and text-to-speech for Node.js. A compiled C++ Node-API addon calls [audio.cpp](https://github.com/0xShug0/audio.cpp) in a worker thread. Models stay loaded across requests. Inference runs locally without a server, Python runtime or API key.
 
@@ -7,7 +7,7 @@ Local speech recognition and text-to-speech for Node.js. A compiled C++ Node-API
 Use Node 22.12+ (24 recommended).
 
 ```sh
-npm install audio.cpp-node
+npm install audio-cpp-node
 npx audio-cpp-node setup
 ```
 
@@ -25,12 +25,12 @@ On NVIDIA hosts use `npx audio-cpp-node setup cuda` (from source, `npm run setup
 
 `loadModel(path, { backend: "best" })` prefers the installed CUDA build when present and lets audio.cpp choose the device. Request `"cuda"`, `"metal"` or `"cpu"` to require a specific backend. Use `await model.backend("asr", true)` for the active streaming device, or `await model.backend("tts")` for offline speech. This creates the corresponding session if needed. The default device index is 0 and the thread count is 4. Set `device` and `threads` when loading.
 
-The cache lives under `~/.cache/audio.cpp-node/<release>/<platform>/`. To use another compatible [C API build](https://github.com/0xShug0/audio.cpp/blob/main/docs/c_api.md), pass `libraryPath` or set `AUDIOCPP_LIBRARY` to its shared library file (ABI 0.7). Keep companion libraries alongside it. Only load trusted libraries and models.
+The cache lives under `~/.cache/audio-cpp-node/<release>/<platform>/`. To use another compatible [C API build](https://github.com/0xShug0/audio.cpp/blob/main/docs/c_api.md), pass `libraryPath` or set `AUDIOCPP_LIBRARY` to its shared library file (ABI 0.7). Keep companion libraries alongside it. Only load trusted libraries and models.
 
 ## Transcription
 
 ```js
-import { loadModel } from "audio.cpp-node";
+import { loadModel } from "audio-cpp-node";
 
 const model = await loadModel("models/cohere-transcribe-2.0-nano-q8_0.gguf");
 try {
@@ -54,7 +54,7 @@ Results include `text`, `duration` in seconds, optional `language` when reported
 The API follows the turn and event semantics of [OpenAI Realtime transcription](https://developers.openai.com/api/docs/guides/realtime-transcription/) using local PCM and async iterables. No WebSocket or base64 encoding is involved.
 
 ```js
-import { loadModel } from "audio.cpp-node";
+import { loadModel } from "audio-cpp-node";
 
 export async function listen(microphone) {
   const model = await loadModel("models/nemotron-3.5-asr-streaming-0.6b-q8_0.gguf");
@@ -85,7 +85,7 @@ Nemotron incrementally decodes incoming audio. Cohere commits whole windows, by 
 
 ```js
 import { writeFile } from "node:fs/promises";
-import { loadModel } from "audio.cpp-node";
+import { loadModel } from "audio-cpp-node";
 
 const model = await loadModel("models/pocket-tts-english-q8_0.gguf");
 try {

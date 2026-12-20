@@ -62,7 +62,7 @@ jobs:
           AUDIOCPP_RELEASE: '1'
       - uses: actions/upload-artifact@v7
         with:
-          name: audio.cpp-node
+          name: audio-cpp-node
           path: "*.tgz"
           if-no-files-found: error
 
@@ -88,7 +88,7 @@ jobs:
           node-version: 24
       - uses: actions/download-artifact@v8
         with:
-          name: audio.cpp-node
+          name: audio-cpp-node
           path: consumer
       # Give the tests their own package scope to prevent Node self-references
       # from resolving the checkout instead of the installed package.
@@ -97,7 +97,7 @@ jobs:
           cp -R test samples consumer/
           cd consumer
           echo '{"name":"consumer","private":true,"type":"module"}' > package.json
-          npm install --no-audit --no-fund ./audio.cpp-node-*.tgz
+          npm install --no-audit --no-fund ./audio-cpp-node-*.tgz
           npx --offline audio-cpp-node setup
       - name: Fetch verified test fixtures
         working-directory: consumer
