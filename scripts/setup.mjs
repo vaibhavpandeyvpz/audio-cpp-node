@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, rename, rm, access } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createWriteStream, existsSync } from "node:fs";
+import { pipeline } from "node:stream/promises";
 import { join } from "node:path";
 import { cache, release, platform, filename } from "../dist/runtime.js";
-import { download } from "./download.mjs";
 
 const packages = {
   "win32-x64": [
@@ -30,6 +31,29 @@ const packages = {
     "873a626d95523b5fad0c88365e73fb7cbda35080ce3ab10ddae3f6c9f01bcfe2",
   ],
 };
+
+async function download(url, path, expected) {
+  console.log("Downloading", url);
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(30 * 60 * 1000),
+  });
+  if (!response.ok) throw new Error("HTTP " + response.status + " for " + url);
+
+  // Hash each chunk before passing it to the temporary archive on disk.
+  const hash = createHash("sha256");
+  await pipeline(
+    response.body,
+    async function* (chunks) {
+      for await (const chunk of chunks) {
+        hash.update(chunk);
+        yield chunk;
+      }
+    },
+    createWriteStream(path, { flags: "wx" }),
+  );
+  if (hash.digest("hex") !== expected)
+    throw new Error("Checksum mismatch for " + url);
+}
 
 async function setup() {
   const [command, variant, ...extra] = process.argv.slice(2);

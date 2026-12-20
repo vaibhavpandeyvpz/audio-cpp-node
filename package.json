@@ -18,7 +18,6 @@
   "files": [
     "dist",
     "scripts/setup.mjs",
-    "scripts/download.mjs",
     "prebuilds/win32-x64.node",
     "prebuilds/linux-x64.node",
     "prebuilds/darwin-arm64.node",
