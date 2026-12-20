@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: &platforms [ubuntu-24.04, windows-2025, macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.os }}
+          path: prebuilds/*.node
+          if-no-files-found: error
+
+  package:
+    name: Pack all platforms
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Set npm version from release tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+          npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: prebuilds
+      - run: npm pack
+        env:
+          AUDIOCPP_RELEASE: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio.cpp-node
+          path: "*.tgz"
+          if-no-files-found: error
+
+  usage:
+    name: Test npm install (${{ matrix.os }})
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: *platforms
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            samples
+            test
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v5
+        with:
+          name: audio.cpp-node
+          path: consumer
+      # Give the tests their own package scope to prevent Node self-references
+      # from resolving the checkout instead of the installed package.
+      - name: Install the release tarball
+        run: |
+          cp -R test samples consumer/
+          cd consumer
+          echo '{"name":"consumer","private":true,"type":"module"}' > package.json
+          npm install --no-audit --no-fund ./audio.cpp-node-*.tgz
+          npx --offline audio-cpp-node setup
+      - name: Download verified model fixtures
+        working-directory: consumer
+        env:
+          MODELS: ${{ matrix.os == 'ubuntu-24.04' && 'nano pocket nemotron cohere kokoro' || 'nano pocket' }}
+        run: |
+          for delay in 0 10 30; do
+            sleep "$delay"
+            npx --offline audio-cpp-node models $MODELS && exit 0
+          done
+          exit 1
+      - name: Run offline and streaming inference
+        working-directory: consumer
+        run: node --test test/models.integration.mjs
+        env:
+          AUDIOCPP_TEST_MODELS: ${{ matrix.os == 'ubuntu-24.04' && 'nano,pocket,nemotron,cohere,kokoro' || 'nano,pocket' }}
+          AUDIOCPP_TEST_BACKEND: ${{ matrix.os == 'macos-26' && 'best' || 'cpu' }}

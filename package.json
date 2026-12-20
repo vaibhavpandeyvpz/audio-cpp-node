@@ -1,0 +1,67 @@
+{
+  "name": "audio.cpp-node",
+  "version": "0.1.0",
+  "description": "Local speech recognition and synthesis with audio.cpp, including real-time transcription and streaming PCM.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "audio-cpp-node": "./scripts/setup.mjs"
+  },
+  "files": [
+    "dist",
+    "scripts/setup.mjs",
+    "scripts/download.mjs",
+    "prebuilds/*.node",
+    "native/vendor/LICENSE",
+    "scripts/models.mjs"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "keywords": [
+    "audio.cpp",
+    "gguf",
+    "asr",
+    "tts",
+    "transcription",
+    "speech",
+    "realtime"
+  ],
+  "scripts": {
+    "setup": "tsc && node scripts/setup.mjs setup",
+    "models": "node scripts/models.mjs",
+    "build": "npm run build:native && tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && node --test test/*.test.mjs",
+    "test:models": "tsc && node --test test/models.integration.mjs",
+    "prepack": "tsc && node scripts/check-prebuilds.mjs",
+    "build:native": "node scripts/build.mjs",
+    "format": "prettier --write src scripts test package.json tsconfig.json"
+  },
+  "dependencies": {
+    "@audio/decode": "^3.16.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "node-addon-api": "^8.9.2",
+    "node-gyp": "^13.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vaibhavpandeyvpz/audio.cpp-node.git"
+  },
+  "homepage": "https://github.com/vaibhavpandeyvpz/audio.cpp-node#readme",
+  "bugs": {
+    "url": "https://github.com/vaibhavpandeyvpz/audio.cpp-node/issues"
+  }
+}

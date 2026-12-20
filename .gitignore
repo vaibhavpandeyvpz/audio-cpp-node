@@ -1,0 +1,11 @@
+node_modules/
+dist/
+runtime/
+models/
+*.tgz
+*.log
+.tmp/
+.DS_Store
+native/build/
+prebuilds/
+.python-version
